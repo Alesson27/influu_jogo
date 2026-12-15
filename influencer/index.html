@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Influencer">
+<meta name="theme-color" content="#06061a">
+<title>Influencer • A Jornada das Campanhas</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="style.css">
+<script>
+if(location.hash.includes("tgWebAppData"))document.write('<script src="https://telegram.org/js/telegram-web-app.js?65"><\/script>');
+</script>
+</head>
+<body>
+<div id="app">
+<div id="game-wrap">
+<!-- ══ TITLE ══════════════════════════════════════════════ -->
+<main id="scr-title" class="screen">
+  <div id="title-stars" aria-hidden="true"></div>
+  <header>
+    <h1><img src="logo.svg" alt="Influencer"></h1>
+    <p>A JORNADA DAS CAMPANHAS</p>
+  </header>
+  <nav>
+    <button id="play" onclick="startCustomize()"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1h3v2h3v2h3v2h3v2h-3v2H8v2H5v2H2z"/></svg>JOGAR</button>
+    <div class="secondary">
+      <button onclick="showScreen('levels')">Fases</button>
+      <button id="btn-history" style="display:none" onclick="showHistory()">Histórico</button>
+      <button onclick="showScreen('help')">Como jogar</button>
+    </div>
+  </nav>
+</main>
+<section id="scr-levels" class="screen hidden">
+  <button class="btn-back" onclick="goHome()">← Voltar</button>
+  <h2>Fases</h2>
+  <div id="lv-list"></div>
+  <button class="btn-main" onclick="startCustomize()">Começar jornada</button>
+</section>
+<section id="scr-help" class="screen hidden">
+  <button class="btn-back" onclick="goHome()">← Voltar</button>
+  <h2>Como jogar</h2>
+  <p>Colete todos os celulares da fase antes que o tempo acabe. Cada campanha vale R$ 150 fictícios. Faça combos para ganhar bônus.</p>
+  <p>Use as setas para andar. Toque em Pular de novo no ar para fazer um salto duplo. No computador, use as setas e a barra de espaço.</p>
+  <p>Você tem três vidas. Desvie dos paparazzi ou pule em cima deles. Procure os bônus de tempo, turbo e ímã.</p>
+  <button class="btn-main" onclick="startCustomize()">Começar jornada</button>
+</section>
+
+<!-- ══ CUSTOMIZE ══════════════════════════════════════════ -->
+<div id="scr-customize" class="screen hidden" style="background:linear-gradient(180deg,#06061a,#12063a 40%,#1e0a50);justify-content:flex-start;padding-top:max(16px,env(safe-area-inset-top))">
+  <div style="display:flex;align-items:center;gap:10px;width:100%;margin-bottom:12px">
+    <button class="btn-back" onclick="showScreen('title')">← Voltar</button>
+    <h2 style="color:#fff;font-size:clamp(15px,4.5vw,18px);font-weight:700;margin:0;flex:1;text-align:center">✨ Personagem</h2>
+  </div>
+  <canvas id="preview-canvas" width="180" height="220" style="border-radius:16px;border:2px solid rgba(167,139,250,.4);box-shadow:0 0 28px rgba(124,58,237,.4);margin:0 auto 14px;max-width:160px"></canvas>
+  <div style="width:100%;display:flex;flex-direction:column;gap:14px">
+    <div>
+      <div class="label">Nome Artístico</div>
+      <input id="char-name" type="text" value="Influencer" maxlength="18" placeholder="Seu nome artístico..." oninput="updatePreview()" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div>
+      <div class="label">Sexo</div>
+      <div class="chips">
+        <button class="chip active" id="chip-female" onclick="selectGender('female')">👩 Feminino</button>
+        <button class="chip" id="chip-male" onclick="selectGender('male')">👨 Masculino</button>
+      </div>
+    </div>
+    <div>
+      <div class="label">Cor de Pele</div>
+      <div class="dots" id="skin-dots"></div>
+    </div>
+    <div>
+      <div class="label">Cor de Cabelo</div>
+      <div class="dots" id="hair-dots"></div>
+    </div>
+    <div id="hair-style-row">
+      <div class="label">Estilo do Cabelo</div>
+      <div class="chips" id="hair-style-chips">
+        <button class="chip active" id="hs-long"    onclick="selectHairStyle('long')">💇 Longo</button>
+        <button class="chip"        id="hs-short"   onclick="selectHairStyle('short')">✂️ Curto</button>
+        <button class="chip"        id="hs-wavy"    onclick="selectHairStyle('wavy')">🌊 Ondulado</button>
+        <button class="chip"        id="hs-ponytail" onclick="selectHairStyle('ponytail')">🎀 Rabo</button>
+      </div>
+    </div>
+    <div>
+      <div class="label">Roupa</div>
+      <div class="dots" id="outfit-dots"></div>
+    </div>
+    <button class="btn-main" onclick="launchGame()">🌸 INICIAR AVENTURA</button>
+  </div>
+</div>
+
+<!-- ══ GAME ════════════════════════════════════════════════ -->
+<div id="scr-game" class="hidden" style="position:absolute;inset:0;display:flex;flex-direction:column;background:#000">
+  <div id="break" class="hidden">
+  <h2>Pausa</h2><p>Pegue todos os celulares antes que o tempo acabe. Pule duas vezes para alcançar as plataformas altas.</p>
+  <button class="btn-main" onclick="togglePause()">Continuar</button>
+  <button class="btn-ghost" onclick="goHome()">Sair da fase</button>
+</div>
+<canvas id="game-canvas"></canvas>
+  <div id="ctrl-bar">
+    <!-- Arrow buttons (left) -->
+    <div id="arrow-btns">
+      <button class="arrow-btn" id="btn-left">&#8592;</button>
+      <button class="arrow-btn" id="btn-right">&#8594;</button>
+    </div>
+    <!-- Center: pause -->
+    <button id="pause-btn" onclick="togglePause()">⏸ Pausa</button>
+    <!-- Jump (right) -->
+    <button id="jump-btn">
+      <span style="font-size:clamp(18px,5vw,22px)">↑</span>
+      <span>PULAR</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ LEVEL WIN ══════════════════════════════════════════ -->
+<div id="scr-levelwin" class="screen hidden"></div>
+
+<!-- ══ GAME OVER ══════════════════════════════════════════ -->
+<div id="scr-gameover" class="screen hidden"></div>
+
+<!-- ══ VICTORY ════════════════════════════════════════════ -->
+<div id="scr-history" class="screen hidden"></div>
+<div id="scr-victory" class="screen hidden"></div>
+
+
+</div></div>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body></html>
