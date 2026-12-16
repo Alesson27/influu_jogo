@@ -3,7 +3,7 @@ body{background:radial-gradient(ellipse at 50% 56%,#442071,#110b28 68%)}
 #game-wrap{container-type:size;max-width:min(480px,76dvh);overflow:hidden}
 #scr-title{padding:0;overflow:hidden;background:
  linear-gradient(180deg,transparent 67%,rgba(28,5,57,.25) 77%,#18052eeb 100%),
- url("vegas.png") center center/100% 100% no-repeat #470d93}
+ url("strip.png") center center/100% 100% no-repeat #470d93}
 #title-stars{position:absolute;inset:0;pointer-events:none}
 #scr-title header{position:absolute;top:8%;width:96%;text-align:center;transform:rotate(-3deg)}
 #scr-title h1 img{width:100%;display:block}
